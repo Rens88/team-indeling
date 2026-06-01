@@ -1,0 +1,1492 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Utrecht Cangeroes Team Balancer</title>
+  <style>
+    :root {
+      --bg: #fff7ed;
+      --bg-deep: #0a0a0a;
+      --card: #ffffff;
+      --text: #111111;
+      --muted: #6b5f54;
+      --border: #f0d8b8;
+      --accent: #f9a90d;
+      --accent-dark: #d88900;
+      --accent-soft: #fff0cf;
+      --black: #050505;
+      --white: #ffffff;
+      --court: #f97316;
+      --soft: #fff6e6;
+      --danger: #b91c1c;
+      --shadow: 0 14px 30px rgba(17, 17, 17, 0.10);
+      --radius: 20px;
+    }
+
+    * { box-sizing: border-box; }
+    html { scroll-behavior: auto; }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(circle at top left, rgba(249, 169, 13, 0.24), transparent 34rem),
+        linear-gradient(180deg, #fff7ed 0%, #fffaf1 48%, #fff7ed 100%);
+      color: var(--text);
+    }
+
+    .app {
+      max-width: 1320px;
+      margin: 0 auto;
+      padding: 24px;
+    }
+
+    .hero {
+      position: relative;
+      display: grid;
+      grid-template-columns: auto 1fr auto;
+      align-items: center;
+      gap: 18px;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 28px;
+      background:
+        linear-gradient(135deg, #080808 0%, #171717 52%, #331f00 100%);
+      color: white;
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .hero::after {
+      content: "";
+      position: absolute;
+      inset: auto -60px -120px auto;
+      width: 280px;
+      height: 280px;
+      border: 26px solid rgba(249, 169, 13, 0.35);
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .logo {
+      position: relative;
+      z-index: 1;
+      width: 104px;
+      height: 104px;
+      object-fit: contain;
+      filter: drop-shadow(0 6px 12px rgba(0,0,0,0.45));
+    }
+
+    .hero-copy {
+      position: relative;
+      z-index: 1;
+    }
+
+    h1 {
+      margin: 0;
+      font-size: clamp(29px, 5vw, 46px);
+      line-height: 1.02;
+      letter-spacing: -0.045em;
+    }
+
+    .subtitle {
+      margin: 8px 0 0;
+      color: #ffe9bd;
+      max-width: 760px;
+    }
+
+    h2 { margin: 0; font-size: 21px; }
+    h3 { margin: 0 0 5px; font-size: 19px; }
+
+    p {
+      margin: 8px 0 0;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .hero p { color: #ffe9bd; }
+
+    .actions, .row-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .hero .actions {
+      position: relative;
+      z-index: 1;
+      justify-content: flex-end;
+    }
+
+    button {
+      min-height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 15px;
+      background: var(--card);
+      color: var(--text);
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.15s ease;
+      white-space: nowrap;
+    }
+
+    button:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow);
+    }
+
+    .primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--black);
+    }
+
+    .primary:hover { background: var(--accent-dark); }
+
+    .hero button {
+      border-color: rgba(255,255,255,0.18);
+      background: rgba(255,255,255,0.10);
+      color: white;
+      backdrop-filter: blur(8px);
+    }
+
+    .hero button.primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--black);
+    }
+
+    .danger { color: var(--danger); }
+
+    .card {
+      background: rgba(255,255,255,0.94);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr auto auto;
+      gap: 14px;
+      align-items: end;
+      margin-bottom: 20px;
+    }
+
+    label {
+      display: block;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: #8a5a00;
+      margin-bottom: 7px;
+    }
+
+    input, select {
+      width: 100%;
+      min-height: 42px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 10px;
+      background: white;
+      color: var(--text);
+      font: inherit;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: 3px solid rgba(249, 169, 13, 0.25);
+      border-color: var(--accent);
+    }
+
+    textarea {
+      width: 100%;
+      min-height: 120px;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      resize: vertical;
+      font: 14px/1.45 ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    .import-export-card {
+      display: grid;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tabs {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 18px;
+    }
+
+    .tab-button {
+      border-radius: 999px;
+      background: rgba(255,255,255,0.68);
+    }
+
+    .tab-button[aria-selected="true"] {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--black);
+    }
+
+    .tab-panel[hidden] {
+      display: none;
+    }
+
+    .panel-stack {
+      display: grid;
+      gap: 20px;
+    }
+
+    .panel-heading {
+      display: grid;
+      gap: 6px;
+      margin-bottom: 14px;
+    }
+
+    .preallocation-card {
+      overflow-x: auto;
+    }
+
+    .preallocation-header,
+    .preallocation-row {
+      display: grid;
+      grid-template-columns: minmax(180px, 1.3fr) 110px 80px 140px;
+      gap: 10px;
+      align-items: center;
+      min-width: 530px;
+    }
+
+    .preallocation-header {
+      padding: 0 8px 8px;
+      color: #8a5a00;
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .preallocation-row {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    .preallocation-row .meta {
+      color: var(--muted);
+      font-size: 13px;
+      line-height: 1.4;
+    }
+
+    .skill-bands-card[hidden] {
+      display: none;
+    }
+
+    .skill-bands-list {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .skill-band-row {
+      display: grid;
+      grid-template-columns: minmax(120px, 1fr) 90px 90px;
+      gap: 10px;
+      align-items: end;
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 10px;
+    }
+
+    .skill-band-title {
+      font-weight: 850;
+    }
+
+    .status-message {
+      display: none;
+      margin-top: 14px;
+      border: 1px solid #fecaca;
+      border-radius: 14px;
+      background: #fff1f2;
+      color: #991b1b;
+      padding: 11px 12px;
+      font-weight: 750;
+      line-height: 1.35;
+    }
+
+    .status-message.visible {
+      display: block;
+    }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: minmax(660px, 1.1fr) minmax(360px, 0.9fr);
+      gap: 20px;
+      align-items: start;
+    }
+
+    .player-toolbar {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .player-header,
+    .player-row {
+      display: grid;
+      grid-template-columns: 86px minmax(150px, 1fr) 72px 76px 96px 44px;
+      gap: 8px;
+      align-items: center;
+      min-width: 570px;
+    }
+
+    .player-header {
+      padding: 0 8px 8px;
+      color: #8a5a00;
+      font-size: 12px;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .player-row {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    .players-card {
+      overflow-x: auto;
+    }
+
+
+    .add-player-bottom {
+      width: 100%;
+      margin-top: 14px;
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--black);
+    }
+
+    .icon-button {
+      display: grid;
+      place-items: center;
+      min-width: 42px;
+      padding: 0;
+      border-radius: 12px;
+      font-size: 16px;
+      line-height: 1;
+    }
+
+    .bin-icon {
+      width: 18px;
+      height: 18px;
+      display: block;
+    }
+
+    .teams-top {
+      display: flex;
+      justify-content: space-between;
+      gap: 12px;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .summary {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .pill {
+      background: var(--accent-soft);
+      border: 1px solid #ffd582;
+      border-radius: 999px;
+      padding: 7px 10px;
+      color: #593800;
+    }
+
+    .teams-grid {
+      display: grid;
+      grid-template-columns: repeat(var(--team-count, 2), minmax(230px, 1fr));
+      gap: 14px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+
+    .team-card {
+      min-width: 230px;
+      background: white;
+      border: 1px solid var(--border);
+      border-top: 6px solid var(--accent);
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      margin: 0;
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      background: rgba(255,255,255,0.72);
+      padding: 16px;
+      color: var(--muted);
+    }
+
+    .team-card.drag-over {
+      outline: 3px solid rgba(249, 169, 13, 0.38);
+      outline-offset: 3px;
+    }
+
+    .team-meta {
+      color: var(--muted);
+      font-size: 13px;
+      margin-bottom: 12px;
+      line-height: 1.4;
+    }
+
+    .position-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .position-box {
+      background: var(--soft);
+      border: 1px solid #ffe0a3;
+      border-radius: 11px;
+      padding: 7px 4px;
+      text-align: center;
+      font-size: 12px;
+    }
+
+    .position-box strong { display: block; }
+
+    .team-list {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      min-height: 54px;
+    }
+
+    .team-player {
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      align-items: flex-start;
+      gap: 4px;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px 9px;
+      font-size: 14px;
+      cursor: grab;
+      background: #fff;
+      user-select: none;
+      touch-action: pan-y;
+    }
+
+    .team-player strong {
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .team-player:active { cursor: grabbing; }
+    .team-player.dragging { opacity: 0.45; }
+
+    .team-player span:last-child {
+      color: var(--muted);
+      min-width: 0;
+      overflow-wrap: anywhere;
+      text-align: left;
+      font-size: 13px;
+    }
+
+    .note {
+      margin-top: 20px;
+      border-style: dashed;
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.5;
+    }
+
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      background: #0f0f0f;
+      color: white;
+      padding: 11px 16px;
+      border-radius: 999px;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      pointer-events: none;
+      transition: 0.2s ease;
+      z-index: 20;
+    }
+
+    .toast.visible {
+      opacity: 1;
+      transform: translateX(-50%) translateY(-4px);
+    }
+
+    @media (max-width: 1040px) {
+      .hero {
+        grid-template-columns: auto 1fr;
+      }
+
+      .hero .actions {
+        grid-column: 1 / -1;
+        justify-content: flex-start;
+      }
+    }
+
+    @media (max-width: 1120px) {
+      .controls, .teams-top {
+        grid-template-columns: 1fr;
+        flex-direction: column;
+        align-items: stretch;
+      }
+
+      .actions, .row-actions { width: 100%; }
+      button { flex: 1; }
+
+      .main-grid {
+        display: block;
+      }
+
+      .players-card { margin-bottom: 20px; }
+    }
+
+    @media (max-width: 640px) {
+      .app { padding: 14px; }
+      .card { padding: 14px; }
+
+      .hero {
+        grid-template-columns: 1fr;
+        text-align: center;
+        padding: 18px;
+      }
+
+      .logo {
+        margin: 0 auto;
+        width: 118px;
+        height: 118px;
+      }
+
+      .hero .actions {
+        justify-content: stretch;
+      }
+
+      .player-header { display: none; }
+
+      .player-row {
+        grid-template-columns: 1fr 1fr;
+        min-width: 0;
+      }
+
+      .player-row .name-input {
+        grid-column: span 2;
+      }
+
+      .player-row .icon-button {
+        width: 100%;
+      }
+
+      .teams-grid {
+        grid-template-columns: 1fr;
+        overflow: visible;
+      }
+
+      .team-card { min-width: 0; }
+
+      .team-player {
+        align-items: flex-start;
+        flex-direction: column;
+      }
+    }
+
+    @media (pointer: coarse) {
+      .team-player {
+        cursor: default;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app">
+    <section class="hero">
+      <img class="logo" src="__CANGEROES_LOGO_DATA_URI__" alt="Utrecht Cangeroes logo" />
+      <div class="hero-copy">
+        <h1>Utrecht Cangeroes Team Balancer</h1>
+        <p class="subtitle">Make fair basketball teams by position, skill, and training fanaticism. Changes and latest teams are saved automatically on this device.</p>
+      </div>
+      <div class="actions">
+        <button class="primary" id="heroMakeTeamsBtn">Make Teams</button>
+        <button id="shareTeamsBtn">Share teams</button>
+        <button id="heroExportRosterBtn">Copy roster JSON</button>
+        <button id="resetBtn">Reset</button>
+      </div>
+    </section>
+
+    <nav class="tabs" role="tablist" aria-label="App sections">
+      <button class="tab-button" type="button" data-tab="configuration" aria-selected="true">Configuration</button>
+      <button class="tab-button" type="button" data-tab="playerbase" aria-selected="false">Playerbase</button>
+      <button class="tab-button" type="button" data-tab="roster" aria-selected="false">Roster</button>
+      <button class="tab-button" type="button" data-tab="teams" aria-selected="false">Teams</button>
+    </nav>
+
+    <section class="tab-panel active" data-tab-panel="configuration" id="configurationPanel">
+      <div class="panel-stack">
+        <section class="card">
+          <div class="panel-heading">
+            <h2>Configuration</h2>
+            <p>Set the search mode, choose the number of teams, and define any players that should start in a specific team.</p>
+          </div>
+          <div class="controls">
+            <div>
+              <label for="mode">Team mode</label>
+              <select id="mode">
+                <option value="skill_equal">Equally good teams</option>
+                <option value="skill_stacked">Better & worse teams</option>
+                <option value="skill_two_good_two_bad">4 teams: 2 equally good + 2 equally bad</option>
+                <option value="skill_two_good_middle_two_bad">5 teams: 2 equally good + 1 middle + 2 equally bad</option>
+                <option value="practice_equal">Equally fanatic teams</option>
+                <option value="practice_stacked">Fanatic & less fanatic teams</option>
+              </select>
+            </div>
+            <div>
+              <label for="teamCount">Number of teams</label>
+              <input id="teamCount" type="number" min="2" max="8" step="1" value="2" />
+            </div>
+          </div>
+          <div class="row-actions">
+            <button class="primary" id="makeTeamsBtn">Generate teams</button>
+            <button id="clearPreallocBtn">Clear pre-allocation</button>
+          </div>
+          <div class="status-message" id="generationMessage"></div>
+        </section>
+
+        <section class="card skill-bands-card" id="skillBandsCard" hidden>
+          <div class="player-toolbar">
+            <div>
+              <h2>Stacked skill bands</h2>
+              <p id="skillBandsSummary">Auto-scaled from current roster skill range.</p>
+            </div>
+            <button id="resetSkillBandsBtn" type="button">Reset bands</button>
+          </div>
+          <div class="skill-bands-list" id="skillBandsList"></div>
+        </section>
+
+        <section class="card preallocation-card">
+          <div class="player-toolbar">
+            <div>
+              <h2>Pre-allocate players</h2>
+              <p>Assign players to a team before generating. These seeded players stay fixed when you generate new teams.</p>
+            </div>
+            <p id="preallocSummary" class="pill">0 pre-allocated</p>
+          </div>
+          <div class="preallocation-header">
+            <div>Player</div>
+            <div>Current</div>
+            <div>Position</div>
+            <div>Start in</div>
+          </div>
+          <div id="preallocationList"></div>
+        </section>
+
+        <section class="card note">
+          <strong>How it works:</strong> generation first requires every requested team to be coverable with PG, SG, SF, PF, and C. Manual pre-allocation is kept fixed. Better & worse teams then use per-team skill bands so low-skill players are not assigned to high-skill teams when better same-position options exist.
+        </section>
+      </div>
+    </section>
+
+    <section class="tab-panel" data-tab-panel="playerbase" id="playerbasePanel" hidden>
+      <section class="card players-card">
+        <div class="player-toolbar">
+          <div>
+            <h2>Playerbase</h2>
+            <p id="playerCount">0 active players</p>
+          </div>
+        </div>
+
+        <div class="player-header">
+          <div>Team</div>
+          <div>Name</div>
+          <div>Pos</div>
+          <div>Skill</div>
+          <div># Practices</div>
+          <div></div>
+        </div>
+        <div id="playersList"></div>
+        <button class="add-player-bottom" id="addPlayerBtn">+ Add player</button>
+      </section>
+    </section>
+
+    <section class="tab-panel" data-tab-panel="roster" id="rosterPanel" hidden>
+      <section class="card import-export-card">
+        <div>
+          <h2>Roster</h2>
+          <p>Paste roster JSON from someone else to load their player base, pre-allocation, skill levels, practices, mode, and team count.</p>
+        </div>
+        <textarea id="rosterImportText" placeholder="Paste roster JSON here"></textarea>
+        <div class="row-actions">
+          <button id="importRosterBtn">Import roster JSON</button>
+          <button id="exportRosterBtn">Copy roster JSON</button>
+          <button id="clearImportBtn">Clear</button>
+        </div>
+      </section>
+    </section>
+
+    <section class="tab-panel" data-tab-panel="teams" id="teamsPanel" hidden>
+      <section class="card" id="teamsSection">
+        <div class="teams-top">
+          <div>
+            <h2>Generated teams</h2>
+            <p>Positions and team sizes are kept as even as possible first. Drag players between teams to fine-tune.</p>
+          </div>
+          <div class="summary">
+            <span class="pill" id="sizeDiff">Size diff: 0</span>
+            <span class="pill" id="skillDiff">Skill diff: 0</span>
+            <span class="pill" id="practiceDiff">Practice diff: 0</span>
+          </div>
+        </div>
+        <div class="teams-grid" id="teamsGrid"></div>
+      </section>
+    </section>
+  </main>
+
+  <div class="toast" id="toast">Copied</div>
+
+  <script>
+    __TEAM_GENERATION_JS__
+
+    const STORAGE_KEY = "basketball-team-balancer-v3";
+    const LEGACY_STORAGE_KEY = "basketball-team-balancer-v1";
+    const {
+      POSITIONS,
+      SKILL_LEVELS,
+      PRACTICE_LEVELS,
+      normalizePreallocatedTeam,
+      clampTeamCount,
+      clampSkill,
+      createDefaultSkillBands,
+      normalizeSkillBands,
+      validateGeneration,
+      makeTeams,
+      total,
+      countPositions
+    } = TeamGeneration;
+
+    const DEFAULT_PLAYERS = __DEFAULT_PLAYERS_JSON__;
+    const TEAM_COLORS = __TEAM_COLORS_JSON__;
+
+    let state = loadState();
+    let draggedPlayerId = null;
+    let draggedFromTeamIndex = null;
+
+    function defaultState() {
+      const players = structuredClone(DEFAULT_PLAYERS);
+      const teamCount = 2;
+      return {
+        players,
+        mode: "skill_equal",
+        teamCount,
+        activeTab: "configuration",
+        skillBands: createDefaultSkillBands(teamCount, players),
+        skillBandsManual: false,
+        teams: makeTeams(players, "skill_equal", teamCount)
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY) || localStorage.getItem(LEGACY_STORAGE_KEY);
+        if (!raw) return defaultState();
+        const saved = JSON.parse(raw);
+        if (!saved || !Array.isArray(saved.players)) return defaultState();
+
+        const players = saved.players.map(normalizePlayer);
+        const teamCount = clampTeamCount(saved.teamCount || 2);
+        const skillBands = normalizeSkillBands(saved.skillBands, teamCount)
+          || createDefaultSkillBands(teamCount, players);
+        const teams = Array.isArray(saved.teams)
+          ? saved.teams.map(team => team.map(player => normalizePlayer(player)).filter(player => player.name.trim()))
+          : makeTeams(players, saved.mode || "skill_equal", teamCount, { skillBands });
+
+        return {
+          players,
+          mode: saved.mode || "skill_equal",
+          teamCount,
+          activeTab: validTab(saved.activeTab) || "configuration",
+          skillBands,
+          skillBandsManual: Boolean(saved.skillBandsManual && normalizeSkillBands(saved.skillBands, teamCount)),
+          teams
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function normalizePlayer(player) {
+      return {
+        id: player.id || Date.now() + Math.random(),
+        currentTeam: player.currentTeam || player.team || "NEW",
+        name: player.name || "",
+        position: POSITIONS.includes(player.position) ? player.position : "SF",
+        skill: Math.min(10, Math.max(1, Number(player.skill || 5))),
+        practices: PRACTICE_LEVELS.includes(Number(player.practices)) ? Number(player.practices) : 1.5,
+        preallocatedTeam: normalizePreallocatedTeam(player.preallocatedTeam)
+      };
+    }
+
+    function validTab(value) {
+      return ["configuration", "playerbase", "roster", "teams"].includes(value) ? value : null;
+    }
+
+    function activeSkillBands() {
+      const normalized = normalizeSkillBands(state.skillBands, state.teamCount);
+      if (normalized) return normalized;
+
+      state.skillBands = createDefaultSkillBands(state.teamCount, state.players);
+      state.skillBandsManual = false;
+      return state.skillBands;
+    }
+
+    function updatePlayer(id, field, value, rerender = false) {
+      state.players = state.players.map(player => player.id === id ? { ...player, [field]: value } : player);
+      state.teams = state.teams.map(team => team.map(player => player.id === id ? { ...player, [field]: value } : player));
+      if (field === "skill" && !state.skillBandsManual) {
+        state.skillBands = createDefaultSkillBands(state.teamCount, state.players);
+      }
+      saveState();
+
+      if (field === "name") {
+        updatePlayerCountOnly();
+      }
+
+      if (rerender) render();
+    }
+
+    function updatePlayerCountOnly() {
+      const activeCount = state.players.filter(player => player.name.trim()).length;
+      document.getElementById("playerCount").textContent = `${activeCount} active players`;
+    }
+
+    function addPlayer() {
+      state.players.push({
+        id: Date.now(),
+        currentTeam: "NEW",
+        name: "",
+        position: "SF",
+        skill: 5,
+        practices: 1.5,
+        preallocatedTeam: null
+      });
+      if (!state.skillBandsManual) {
+        state.skillBands = createDefaultSkillBands(state.teamCount, state.players);
+      }
+      saveState();
+      render();
+    }
+
+    function removePlayer(id) {
+      state.players = state.players.filter(player => player.id !== id);
+      state.teams = state.teams.map(team => team.filter(player => player.id !== id));
+      if (!state.skillBandsManual) {
+        state.skillBands = createDefaultSkillBands(state.teamCount, state.players);
+      }
+      saveState();
+      render();
+    }
+
+    function generateTeams() {
+      state.teamCount = clampTeamCount(document.getElementById("teamCount").value);
+      state.mode = document.getElementById("mode").value;
+
+      const validation = validateGeneration(state.players, state.teamCount);
+      if (!validation.ok) {
+        state.teams = [];
+        state.activeTab = "configuration";
+        saveState();
+        render();
+        setGenerationMessage(validation.message);
+        showToast("Cannot generate teams");
+        return;
+      }
+
+      state.teams = makeTeams(state.players, state.mode, state.teamCount, { skillBands: activeSkillBands() });
+      state.activeTab = "teams";
+      saveState();
+      render();
+      setGenerationMessage("");
+      scrollToTeams();
+    }
+
+    function resetAll() {
+      if (!confirm("Reset all players, settings, and saved teams?")) return;
+      state = defaultState();
+      saveState();
+      render();
+    }
+
+    function renderPlayers() {
+      const list = document.getElementById("playersList");
+      updatePlayerCountOnly();
+      list.innerHTML = "";
+
+      state.players.forEach(player => {
+        const row = document.createElement("div");
+        row.className = "player-row";
+
+        const currentTeamInput = document.createElement("input");
+        currentTeamInput.value = player.currentTeam || "NEW";
+        currentTeamInput.placeholder = "MSE-?";
+        currentTeamInput.addEventListener("input", event => {
+          updatePlayer(player.id, "currentTeam", event.target.value, false);
+        });
+        currentTeamInput.addEventListener("blur", renderTeams);
+
+        const nameInput = document.createElement("input");
+        nameInput.className = "name-input";
+        nameInput.value = player.name;
+        nameInput.placeholder = "Player name";
+        nameInput.addEventListener("input", event => {
+          updatePlayer(player.id, "name", event.target.value, false);
+        });
+        nameInput.addEventListener("blur", renderTeams);
+
+        const positionSelect = createSelect(POSITIONS, player.position, value => updatePlayer(player.id, "position", value, true));
+        const skillSelect = createSelect(SKILL_LEVELS, player.skill, value => updatePlayer(player.id, "skill", Number(value), true));
+        const practicesSelect = createSelect(PRACTICE_LEVELS, player.practices, value => updatePlayer(player.id, "practices", Number(value), true));
+
+        const deleteButton = document.createElement("button");
+        deleteButton.className = "icon-button danger";
+        deleteButton.type = "button";
+        deleteButton.title = "Remove player";
+        deleteButton.innerHTML = binSvg();
+        deleteButton.addEventListener("click", () => removePlayer(player.id));
+
+        row.append(currentTeamInput, nameInput, positionSelect, skillSelect, practicesSelect, deleteButton);
+        list.appendChild(row);
+      });
+    }
+
+    function renderPreallocations() {
+      const list = document.getElementById("preallocationList");
+      const summary = document.getElementById("preallocSummary");
+      const eligibleTeams = Array.from({ length: state.teamCount }, (_, index) => index + 1);
+
+      const assigned = state.players.filter(player => {
+        const team = Number(player.preallocatedTeam);
+        return Number.isInteger(team) && team >= 1 && team <= state.teamCount;
+      });
+
+      summary.textContent = `${assigned.length} pre-allocated`;
+      list.innerHTML = "";
+
+      state.players.forEach(player => {
+        const row = document.createElement("div");
+        row.className = "preallocation-row";
+
+        const nameCell = document.createElement("div");
+        nameCell.textContent = player.name || "(Unnamed player)";
+
+        const currentCell = document.createElement("div");
+        currentCell.className = "meta";
+        currentCell.textContent = player.currentTeam || "NEW";
+
+        const positionCell = document.createElement("div");
+        positionCell.className = "meta";
+        positionCell.textContent = player.position;
+
+        const select = document.createElement("select");
+        const noneOption = document.createElement("option");
+        noneOption.value = "";
+        noneOption.textContent = "None";
+        select.appendChild(noneOption);
+        eligibleTeams.forEach(teamNumber => {
+          const option = document.createElement("option");
+          option.value = String(teamNumber);
+          option.textContent = `Team ${teamNumber}`;
+          select.appendChild(option);
+        });
+
+        const currentPreallocation = Number(player.preallocatedTeam);
+        select.value = Number.isInteger(currentPreallocation) && currentPreallocation >= 1 && currentPreallocation <= state.teamCount
+          ? String(currentPreallocation)
+          : "";
+
+        select.addEventListener("change", event => {
+          const nextValue = normalizePreallocatedTeam(event.target.value);
+          state.players = state.players.map(item => item.id === player.id ? { ...item, preallocatedTeam: nextValue } : item);
+          state.teams = state.teams.map(team => team.map(item => item.id === player.id ? { ...item, preallocatedTeam: nextValue } : item));
+          saveState();
+          renderPreallocations();
+        });
+
+        row.append(nameCell, currentCell, positionCell, select);
+        list.appendChild(row);
+      });
+    }
+
+    function renderSkillBands() {
+      const card = document.getElementById("skillBandsCard");
+      const list = document.getElementById("skillBandsList");
+      const summary = document.getElementById("skillBandsSummary");
+      card.hidden = state.mode !== "skill_stacked";
+
+      if (!state.skillBandsManual) {
+        state.skillBands = createDefaultSkillBands(state.teamCount, state.players);
+      }
+
+      const bands = activeSkillBands();
+      summary.textContent = state.skillBandsManual
+        ? "Custom boundaries are used for better & worse teams."
+        : "Auto-scaled from current roster skill range.";
+      list.innerHTML = "";
+
+      bands.forEach((band, index) => {
+        const row = document.createElement("div");
+        row.className = "skill-band-row";
+
+        const title = document.createElement("div");
+        title.className = "skill-band-title";
+        title.textContent = teamTitleForMode("skill_stacked", index, state.teamCount);
+
+        const minWrap = document.createElement("div");
+        const minLabel = document.createElement("label");
+        minLabel.textContent = "Minimum";
+        const minInput = document.createElement("input");
+        minInput.type = "number";
+        minInput.min = "1";
+        minInput.max = "10";
+        minInput.step = "1";
+        minInput.value = band.min;
+        minInput.addEventListener("change", event => updateSkillBand(index, "min", event.target.value));
+        minWrap.append(minLabel, minInput);
+
+        const maxWrap = document.createElement("div");
+        const maxLabel = document.createElement("label");
+        maxLabel.textContent = "Maximum";
+        const maxInput = document.createElement("input");
+        maxInput.type = "number";
+        maxInput.min = "1";
+        maxInput.max = "10";
+        maxInput.step = "1";
+        maxInput.value = band.max;
+        maxInput.addEventListener("change", event => updateSkillBand(index, "max", event.target.value));
+        maxWrap.append(maxLabel, maxInput);
+
+        row.append(title, minWrap, maxWrap);
+        list.appendChild(row);
+      });
+    }
+
+    function updateSkillBand(index, field, value) {
+      const bands = activeSkillBands().map(band => ({ ...band }));
+      bands[index][field] = clampSkill(value);
+
+      if (bands[index].min > bands[index].max) {
+        if (field === "min") bands[index].max = bands[index].min;
+        if (field === "max") bands[index].min = bands[index].max;
+      }
+
+      state.skillBands = bands;
+      state.skillBandsManual = true;
+      saveState();
+      renderSkillBands();
+    }
+
+    function createSelect(options, currentValue, onChange) {
+      const select = document.createElement("select");
+      options.forEach(option => {
+        const opt = document.createElement("option");
+        opt.value = String(option);
+        opt.textContent = String(option);
+        if (String(option) === String(currentValue)) opt.selected = true;
+        select.appendChild(opt);
+      });
+      select.addEventListener("change", event => onChange(event.target.value));
+      return select;
+    }
+
+    function binSvg() {
+      return `
+        <svg class="bin-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="M4 7h16" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M10 11v6M14 11v6" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <path d="M6 7l1 14h10l1-14" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+          <path d="M9 7V4h6v3" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/>
+        </svg>
+      `;
+    }
+
+    function teamTitleForMode(mode, index, teamCount) {
+      if (mode === "skill_stacked") {
+        if (index === 0) return "Best Team";
+        if (index === teamCount - 1) return "Worst Team";
+      }
+      if (mode === "skill_two_good_two_bad" && teamCount === 4) {
+        if (index === 0 || index === 1) return `Good Team ${index + 1}`;
+        return `Bad Team ${index - 1}`;
+      }
+      if (mode === "skill_two_good_middle_two_bad" && teamCount === 5) {
+        if (index === 0 || index === 1) return `Good Team ${index + 1}`;
+        if (index === 2) return "Middle Team";
+        return `Bad Team ${index - 2}`;
+      }
+      if (mode === "practice_stacked") {
+        if (index === 0) return "Most Fanatic Team";
+        if (index === teamCount - 1) return "Least Fanatic Team";
+      }
+      return `Team ${index + 1}`;
+    }
+
+    function teamTitle(index) {
+      return teamTitleForMode(state.mode, index, state.teams.length);
+    }
+
+
+    function teamColor(currentTeam) {
+      const key = String(currentTeam || "OTHER").trim().toUpperCase();
+      return TEAM_COLORS[key] || TEAM_COLORS.OTHER || "#475569";
+    }
+
+    function sortedTeam(team) {
+      return [...team].sort((a, b) => {
+        const posDiff = POSITIONS.indexOf(a.position) - POSITIONS.indexOf(b.position);
+        if (posDiff !== 0) return posDiff;
+        return String(a.name).localeCompare(String(b.name));
+      });
+    }
+
+    function renderTeams() {
+      const grid = document.getElementById("teamsGrid");
+      grid.style.setProperty("--team-count", state.teams.length || state.teamCount);
+      grid.innerHTML = "";
+
+      if (!state.teams.length) {
+        document.getElementById("sizeDiff").textContent = "Size diff: 0";
+        document.getElementById("skillDiff").textContent = "Skill diff: 0";
+        document.getElementById("practiceDiff").textContent = "Practice diff: 0";
+        grid.innerHTML = '<p class="empty-state">No teams generated.</p>';
+        return;
+      }
+
+      const sizes = state.teams.map(team => team.length);
+      const skillTotals = state.teams.map(team => total(team, "skill"));
+      const practiceTotals = state.teams.map(team => total(team, "practices"));
+      document.getElementById("sizeDiff").textContent = `Size diff: ${range(sizes)}`;
+      document.getElementById("skillDiff").textContent = `Skill diff: ${range(skillTotals)}`;
+      document.getElementById("practiceDiff").textContent = `Practice diff: ${formatNumber(range(practiceTotals))}`;
+
+      state.teams.forEach((team, index) => {
+        const card = document.createElement("article");
+        card.className = "team-card";
+        card.dataset.teamIndex = String(index);
+
+        card.addEventListener("dragover", event => {
+          event.preventDefault();
+          card.classList.add("drag-over");
+        });
+
+        card.addEventListener("dragleave", () => card.classList.remove("drag-over"));
+        card.addEventListener("drop", event => {
+          event.preventDefault();
+          card.classList.remove("drag-over");
+          moveDraggedPlayer(index);
+        });
+
+        const skill = total(team, "skill");
+        const practices = total(team, "practices");
+        const avgSkill = team.length ? (skill / team.length).toFixed(1) : "0.0";
+        const avgPractices = team.length ? (practices / team.length).toFixed(1) : "0.0";
+        const counts = countPositions(team);
+
+        card.innerHTML = `
+          <h3>${escapeHtml(teamTitle(index))}</h3>
+          <div class="team-meta">${team.length} players · skill ${skill} / avg ${avgSkill}<br>practices ${formatNumber(practices)} / avg ${avgPractices}</div>
+          <div class="position-grid">
+            ${POSITIONS.map(position => `<div class="position-box"><strong>${position}</strong>${counts[position]}</div>`).join("")}
+          </div>
+          <div class="team-list" data-team-index="${index}">
+            ${sortedTeam(team).map(player => `
+              <div class="team-player" draggable="${teamDragEnabled() ? "true" : "false"}" data-player-id="${player.id}" data-team-index="${index}">
+                <strong style="color: ${teamColor(player.currentTeam)}">${escapeHtml(player.name)}</strong>
+                <span>${escapeHtml(player.position)} · ${escapeHtml(player.currentTeam || "NEW")} · ${player.skill} · ${player.practices}x</span>
+              </div>
+            `).join("")}
+          </div>
+        `;
+
+        grid.appendChild(card);
+      });
+
+      attachDragHandlers();
+    }
+
+    function attachDragHandlers() {
+      if (!teamDragEnabled()) return;
+
+      document.querySelectorAll(".team-player").forEach(element => {
+        element.addEventListener("dragstart", event => {
+          draggedPlayerId = Number(element.dataset.playerId);
+          draggedFromTeamIndex = Number(element.dataset.teamIndex);
+          element.classList.add("dragging");
+          event.dataTransfer.effectAllowed = "move";
+          event.dataTransfer.setData("text/plain", String(draggedPlayerId));
+        });
+
+        element.addEventListener("dragend", () => {
+          element.classList.remove("dragging");
+          draggedPlayerId = null;
+          draggedFromTeamIndex = null;
+          document.querySelectorAll(".team-card").forEach(card => card.classList.remove("drag-over"));
+        });
+      });
+    }
+
+    function teamDragEnabled() {
+      return !window.matchMedia || window.matchMedia("(pointer: fine)").matches;
+    }
+
+    function moveDraggedPlayer(targetTeamIndex) {
+      if (draggedPlayerId === null || draggedFromTeamIndex === null || targetTeamIndex === draggedFromTeamIndex) return;
+
+      const sourceTeam = state.teams[draggedFromTeamIndex];
+      const playerIndex = sourceTeam.findIndex(player => player.id === draggedPlayerId);
+      if (playerIndex === -1) return;
+
+      const [player] = sourceTeam.splice(playerIndex, 1);
+      state.teams[targetTeamIndex].push(player);
+      saveState();
+      renderTeams();
+    }
+
+    function range(values) {
+      if (!values.length) return 0;
+      return Math.max(...values) - Math.min(...values);
+    }
+
+    function formatNumber(value) {
+      return Number(value.toFixed(2)).toString();
+    }
+
+    function escapeHtml(value) {
+      return String(value)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    async function shareTeams() {
+      const text = state.teams.map((team, index) => {
+        const names = sortedTeam(team).map(player => `${player.name} (${player.position})`).join("\n");
+        return `${teamTitle(index)}\n${names}`;
+      }).join("\n\n");
+
+      await copyText(text, "Teams copied");
+    }
+
+    function exportRoster() {
+      const exportData = {
+        version: 3,
+        exportedAt: new Date().toISOString(),
+        mode: state.mode,
+        activeTab: validTab(state.activeTab) || "configuration",
+        teamCount: state.teamCount,
+        skillBands: activeSkillBands(),
+        skillBandsManual: Boolean(state.skillBandsManual),
+        players: state.players.map(player => ({
+          currentTeam: player.currentTeam || "NEW",
+          name: player.name,
+          position: player.position,
+          skill: Number(player.skill),
+          practices: Number(player.practices),
+          preallocatedTeam: player.preallocatedTeam || null
+        }))
+      };
+
+      const json = JSON.stringify(exportData, null, 2);
+      document.getElementById("rosterImportText").value = json;
+      copyText(json, "Roster JSON copied");
+    }
+
+    function importRoster() {
+      const raw = document.getElementById("rosterImportText").value.trim();
+      if (!raw) {
+        showToast("Paste roster JSON first");
+        return;
+      }
+
+      try {
+        const parsed = JSON.parse(raw);
+        if (!parsed || !Array.isArray(parsed.players)) throw new Error("Missing players array");
+
+        const importedPlayers = parsed.players.map((player, index) => normalizePlayer({
+          id: index + 1,
+          currentTeam: player.currentTeam || player.team || "NEW",
+          name: player.name,
+          position: player.position,
+          skill: player.skill,
+          practices: player.practices,
+          preallocatedTeam: player.preallocatedTeam
+        }));
+
+        state.players = importedPlayers;
+        state.mode = parsed.mode || state.mode;
+        state.teamCount = clampTeamCount(parsed.teamCount || state.teamCount);
+        state.skillBands = normalizeSkillBands(parsed.skillBands, state.teamCount)
+          || createDefaultSkillBands(state.teamCount, state.players);
+        state.skillBandsManual = Boolean(parsed.skillBandsManual && normalizeSkillBands(parsed.skillBands, state.teamCount));
+        state.teams = makeTeams(state.players, state.mode, state.teamCount, { skillBands: activeSkillBands() });
+        state.activeTab = validTab(parsed.activeTab) || state.activeTab;
+        saveState();
+        render();
+        showToast("Roster imported");
+        scrollToTeams();
+      } catch {
+        showToast("Invalid roster JSON");
+      }
+    }
+
+    function scrollToTeams() {
+      document.getElementById("teamsSection").scrollIntoView({
+        behavior: teamDragEnabled() ? "smooth" : "auto",
+        block: "start"
+      });
+    }
+
+    async function copyText(text, successMessage) {
+      try {
+        await navigator.clipboard.writeText(text);
+        showToast(successMessage);
+      } catch {
+        fallbackCopy(text);
+        showToast(successMessage);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const textarea = document.createElement("textarea");
+      textarea.value = text;
+      textarea.style.position = "fixed";
+      textarea.style.opacity = "0";
+      document.body.appendChild(textarea);
+      textarea.select();
+      document.execCommand("copy");
+      textarea.remove();
+    }
+
+    function showToast(message) {
+      const toast = document.getElementById("toast");
+      toast.textContent = message;
+      toast.classList.add("visible");
+      setTimeout(() => toast.classList.remove("visible"), 1600);
+    }
+
+    function setGenerationMessage(message) {
+      const element = document.getElementById("generationMessage");
+      element.textContent = message;
+      element.classList.toggle("visible", Boolean(message));
+    }
+
+    function render() {
+      document.getElementById("mode").value = state.mode;
+      document.getElementById("teamCount").value = state.teamCount;
+      document.querySelectorAll(".tab-button").forEach(button => {
+        const active = button.dataset.tab === state.activeTab;
+        button.setAttribute("aria-selected", active ? "true" : "false");
+      });
+
+      document.querySelectorAll(".tab-panel").forEach(panel => {
+        const active = panel.dataset.tabPanel === state.activeTab;
+        panel.hidden = !active;
+        panel.classList.toggle("active", active);
+      });
+
+      renderPlayers();
+      renderSkillBands();
+      renderPreallocations();
+      renderTeams();
+    }
+
+    document.querySelectorAll(".tab-button").forEach(button => {
+      button.addEventListener("click", () => {
+        state.activeTab = validTab(button.dataset.tab) || state.activeTab;
+        saveState();
+        render();
+      });
+    });
+
+    document.getElementById("heroMakeTeamsBtn").addEventListener("click", generateTeams);
+    document.getElementById("heroExportRosterBtn").addEventListener("click", exportRoster);
+    document.getElementById("makeTeamsBtn").addEventListener("click", generateTeams);
+    document.getElementById("shareTeamsBtn").addEventListener("click", shareTeams);
+    document.getElementById("exportRosterBtn").addEventListener("click", exportRoster);
+    document.getElementById("importRosterBtn").addEventListener("click", importRoster);
+    document.getElementById("clearImportBtn").addEventListener("click", () => {
+      document.getElementById("rosterImportText").value = "";
+    });
+    document.getElementById("clearPreallocBtn").addEventListener("click", () => {
+      state.players = state.players.map(player => ({ ...player, preallocatedTeam: null }));
+      state.teams = state.teams.map(team => team.map(player => ({ ...player, preallocatedTeam: null })));
+      saveState();
+      renderPreallocations();
+    });
+    document.getElementById("resetSkillBandsBtn").addEventListener("click", () => {
+      state.skillBands = createDefaultSkillBands(state.teamCount, state.players);
+      state.skillBandsManual = false;
+      saveState();
+      renderSkillBands();
+    });
+    document.getElementById("resetBtn").addEventListener("click", resetAll);
+    document.getElementById("addPlayerBtn").addEventListener("click", addPlayer);
+    document.getElementById("mode").addEventListener("change", event => {
+      state.mode = event.target.value;
+      saveState();
+      renderSkillBands();
+    });
+    document.getElementById("teamCount").addEventListener("change", event => {
+      state.teamCount = clampTeamCount(event.target.value);
+      event.target.value = state.teamCount;
+      state.skillBands = createDefaultSkillBands(state.teamCount, state.players);
+      state.skillBandsManual = false;
+      saveState();
+      renderSkillBands();
+      renderPreallocations();
+    });
+
+    if (!state.teams || !state.teams.length) {
+      state.teams = makeTeams(state.players, state.mode, state.teamCount, { skillBands: activeSkillBands() });
+      saveState();
+    }
+
+    render();
+</script>
+</body>
+</html>

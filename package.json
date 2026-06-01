@@ -1,0 +1,10 @@
+{
+  "scripts": {
+    "test:generation": "node tests/team_generation_test.js",
+    "test:visual": "python3 scripts/generate_app.py && node tests/visual/team_balancer_visual_test.js",
+    "test:all": "python3 -m unittest discover -v && npm run test:generation && npm run test:visual"
+  },
+  "devDependencies": {
+    "selenium-webdriver": "^4.44.0"
+  }
+}
